@@ -1,0 +1,222 @@
+﻿<Window x:Class="Hangman.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Jeu du pendu - Les pays" Height="560" Width="560"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- Fond de la fenêtre : dégradé bleu nuit (de haut en bas) -->
+    <Window.Background>
+        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#0B1D3A" Offset="0"/>
+            <GradientStop Color="#1B4F72" Offset="1"/>
+        </LinearGradientBrush>
+    </Window.Background>
+
+    <!-- Menu contextuel (clic droit sur la fenêtre) -->
+    <Window.ContextMenu>
+        <ContextMenu>
+            <MenuItem Header="Recommencer" Click="Menu_Recommencer_Click"/>
+            <Separator/>
+            <MenuItem Header="Quitter" Click="Menu_Quitter_Click"/>
+        </ContextMenu>
+    </Window.ContextMenu>
+
+    <Grid>
+        <Grid.Resources>
+            <!-- Style commun à tous les boutons : coins arrondis + effet au survol -->
+            <Style TargetType="Button">
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="FontWeight" Value="Bold"/>
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="Background" Value="#2E86C1"/>
+                <Setter Property="Margin" Value="2"/>
+                <Setter Property="Cursor" Value="Hand"/>
+                <Setter Property="Template">
+                    <Setter.Value>
+                        <!-- On redéfinit l'apparence du bouton pour avoir des coins arrondis -->
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Fond" Background="{TemplateBinding Background}"
+                                    CornerRadius="8">
+                                <ContentPresenter HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <!-- Quand la souris passe dessus : bleu plus clair -->
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Fond" Property="Background" Value="#5DADE2"/>
+                                </Trigger>
+                                <!-- Lettre déjà utilisée (bouton désactivé) : grisé -->
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="Fond" Property="Background" Value="#4D5656"/>
+                                    <Setter Property="Foreground" Value="#909497"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Setter.Value>
+                </Setter>
+            </Style>
+
+            <!-- Style commun à tous les textes -->
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="White"/>
+                <Setter Property="FontSize" Value="14"/>
+                <Setter Property="HorizontalAlignment" Value="Center"/>
+                <Setter Property="VerticalAlignment" Value="Center"/>
+            </Style>
+        </Grid.Resources>
+
+        <!-- 5 lignes : mot / dessin / clavier / message / bouton recommencer -->
+        <Grid.RowDefinitions>
+            <RowDefinition Height="70"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="100"/>
+            <RowDefinition Height="35"/>
+            <RowDefinition Height="55"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="200"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Le mot à deviner avec les _ (ex : _ R _ N C E) -->
+        <TextBlock x:Name="TB_Mot" Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2"
+                   FontSize="32" FontWeight="Bold" Foreground="#F7DC6F"/>
+
+        <!-- ===== LE DESSIN DU PENDU ===== -->
+        <!-- Le Viewbox adapte le dessin si on agrandit la fenêtre -->
+        <Viewbox Grid.Row="1" Grid.Column="0" Margin="10">
+            <Canvas Width="240" Height="260">
+
+                <!-- Potence (toujours visible) -->
+                <Line X1="20" Y1="250" X2="160" Y2="250" Stroke="#D5A56B" StrokeThickness="6"/>
+                <!-- sol -->
+                <Line X1="50" Y1="250" X2="50" Y2="20"   Stroke="#D5A56B" StrokeThickness="6"/>
+                <!-- poteau -->
+                <Line X1="47" Y1="20"  X2="153" Y2="20"  Stroke="#D5A56B" StrokeThickness="6"/>
+                <!-- barre du haut -->
+                <Line X1="50" Y1="60"  X2="90" Y2="20"   Stroke="#D5A56B" StrokeThickness="4"/>
+                <!-- renfort -->
+                <Line X1="150" Y1="20" X2="150" Y2="50"  Stroke="White"   StrokeThickness="3"/>
+                <!-- corde -->
+
+                <!-- ERREUR 1 : la tête = la planète Terre -->
+                <Canvas x:Name="Pendu_Tete" Visibility="Hidden">
+                    <!-- océan (dégradé bleu pour donner du volume) -->
+                    <Ellipse Canvas.Left="125" Canvas.Top="50" Width="50" Height="50"
+                             Stroke="White" StrokeThickness="1.5">
+                        <Ellipse.Fill>
+                            <RadialGradientBrush GradientOrigin="0.35,0.3">
+                                <GradientStop Color="#5DADE2" Offset="0"/>
+                                <GradientStop Color="#1F618D" Offset="1"/>
+                            </RadialGradientBrush>
+                        </Ellipse.Fill>
+                    </Ellipse>
+                    <!-- continents (3 taches vertes) -->
+                    <Path Fill="#27AE60" Data="M133,62 C138,55 150,56 152,64 C150,70 142,72 136,69 Z"/>
+                    <Path Fill="#27AE60" Data="M156,78 C162,74 168,78 166,86 C163,91 158,88 156,78 Z"/>
+                    <Path Fill="#27AE60" Data="M138,88 C144,85 149,91 145,96 C140,96 136,92 138,88 Z"/>
+                    <!-- yeux -->
+                    <Ellipse Canvas.Left="139" Canvas.Top="68" Width="8" Height="8" Fill="White"/>
+                    <Ellipse Canvas.Left="153" Canvas.Top="68" Width="8" Height="8" Fill="White"/>
+                    <Ellipse Canvas.Left="142" Canvas.Top="71" Width="3" Height="3" Fill="Black"/>
+                    <Ellipse Canvas.Left="156" Canvas.Top="71" Width="3" Height="3" Fill="Black"/>
+                    <!-- bouche -->
+                    <Path Stroke="White" StrokeThickness="2" Data="M142,86 Q150,92 158,86"/>
+                </Canvas>
+
+                <!-- ERREUR 2 : le corps -->
+                <Canvas x:Name="Pendu_Corps" Visibility="Hidden">
+                    <Line X1="150" Y1="100" X2="150" Y2="170" Stroke="#F5B041" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+
+                <!-- ERREUR 3 : le bras gauche -->
+                <Canvas x:Name="Pendu_BrasG" Visibility="Hidden">
+                    <Line X1="150" Y1="115" X2="120" Y2="150" Stroke="#F5B041" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+
+                <!-- ERREUR 4 : le bras droit -->
+                <Canvas x:Name="Pendu_BrasD" Visibility="Hidden">
+                    <Line X1="150" Y1="115" X2="180" Y2="150" Stroke="#F5B041" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+
+                <!-- ERREUR 5 : la jambe gauche -->
+                <Canvas x:Name="Pendu_JambeG" Visibility="Hidden">
+                    <Line X1="150" Y1="170" X2="125" Y2="225" Stroke="#F5B041" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+
+                <!-- ERREUR 6 : la jambe droite -->
+                <Canvas x:Name="Pendu_JambeD" Visibility="Hidden">
+                    <Line X1="150" Y1="170" X2="175" Y2="225" Stroke="#F5B041" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+
+                <!-- ERREUR 7 : les pieds (fin de partie) -->
+                <Canvas x:Name="Pendu_Pieds" Visibility="Hidden">
+                    <Line X1="125" Y1="225" X2="110" Y2="230" Stroke="#E74C3C" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                    <Line X1="175" Y1="225" X2="190" Y2="230" Stroke="#E74C3C" StrokeThickness="5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                </Canvas>
+            </Canvas>
+        </Viewbox>
+
+        <!-- Panneau de droite : titre, nombre d'erreurs et chrono -->
+        <StackPanel Grid.Row="1" Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="🌍 Devine le pays !" FontSize="18" FontWeight="Bold"
+                       TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,20"/>
+
+            <!-- Nombre d'erreurs (mis à jour par le code) -->
+            <TextBlock x:Name="TB_Erreurs" Text="Erreurs : 0 / 7" FontSize="20"
+                       Foreground="#F1948A"/>
+
+            <!-- Le chrono (mis à jour par le code toutes les secondes) -->
+            <TextBlock x:Name="TB_Timer" Text="⏱ 45 s" FontSize="26" FontWeight="Bold"
+                       Foreground="Gold" Margin="0,20,0,0"/>
+        </StackPanel>
+
+        <!-- ===== LE CLAVIER ===== -->
+        <!-- UniformGrid : 13 colonnes, les 26 boutons se rangent tout seuls sur 2 lignes -->
+        <UniformGrid x:Name="Grid_Clavier" Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2"
+                     Columns="13" Rows="2" Margin="10,5">
+            <Button x:Name="BTN_A" Content="A" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_B" Content="B" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_C" Content="C" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_D" Content="D" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_E" Content="E" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_F" Content="F" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_G" Content="G" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_H" Content="H" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_I" Content="I" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_J" Content="J" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_K" Content="K" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_L" Content="L" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_M" Content="M" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_N" Content="N" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_O" Content="O" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_P" Content="P" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_Q" Content="Q" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_R" Content="R" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_S" Content="S" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_T" Content="T" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_U" Content="U" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_V" Content="V" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_W" Content="W" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_X" Content="X" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_Y" Content="Y" Click="BTN_Lettre_Click"/>
+            <Button x:Name="BTN_Z" Content="Z" Click="BTN_Lettre_Click"/>
+        </UniformGrid>
+
+        <!-- Messages (gagné / perdu / temps écoulé / en cours) -->
+        <TextBlock x:Name="TB_Message" Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2"
+                   FontSize="15" FontWeight="SemiBold"/>
+
+        <!-- Nouvelle partie -->
+        <Button x:Name="BTN_Recommencer" Grid.Row="4" Grid.Column="0" Grid.ColumnSpan="2"
+                Margin="150,8" Content="Recommencer" Background="#27AE60"
+                Click="BTN_Recommencer_Click"/>
+    </Grid>
+</Window>
